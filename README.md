@@ -275,3 +275,13 @@ aspirational as documented in the roadmap, not part of this P0 gate. See
 **No paid model calls were made during the P0 build or tests** — the e2e smoke uses a
 local mock Anthropic-compatible server and fakes all git/model interactions in unit tests
 except a temporary real-git repo.
+
+---
+
+## SteadyWrk estate
+
+- **SteadyWrk Network Registry:** <https://yousofalali.github.io/network-registry/> — every live surface, release and repository in one verified index.
+- **Estate overview:** <https://yousofalali.github.io/steadywrk-fusion/>
+- **Storefront:** <https://steadywrk.app>
+- **Release:** [GZAL GODLIKE P0 · godlike-p0](https://github.com/Yousofalali/gzal-godlike/releases/tag/godlike-p0) — the P0 dist zip.
+- **More public work:** [QAT](https://github.com/Yousofalali/qat) · [Yansooni demo](https://yousofalali.github.io/yansooni-demo/) · [Jordan at Night](https://yousofalali.github.io/jordan-at-night/) · [Jordan AI Noise](https://yousofalali.github.io/jordan-ai-noise/)

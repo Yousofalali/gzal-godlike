@@ -1,14 +1,14 @@
 # GZAL — GODLIKE P0 Ship Report
 
-**Source:** the real `gzal` implementation (private `Yousofalali/gzal`, branch
-`feat/godlike-p0`), NOT a new standalone skeleton. The private repo already contained
-the provider stack, router, `WorktreeDispatcher` module and `LoopOutput` type, but the
-CLI's `dispatch` was still the old in-place N-copy loop, `structuredOutput` was a
-config-only flag, and the Claude Code Stop/PreToolUse gate scripts did not exist.
+**Source:** the production `gzal` implementation (branch `feat/godlike-p0`), NOT a new
+standalone skeleton. That codebase already contained the provider stack, router,
+`WorktreeDispatcher` module and `LoopOutput` type, but the CLI's `dispatch` was still
+the old in-place N-copy loop, `structuredOutput` was a config-only flag, and the Claude
+Code Stop/PreToolUse gate scripts did not exist.
 
 **Public mirror of this slice:** <https://github.com/Yousofalali/gzal-godlike>
-(single clean snapshot commit; private git history and machine-local paths are not
-included). **Private working branch:** `feat/godlike-p0` on `Yousofalali/gzal`.
+(single clean snapshot commit; prior git history and machine-local paths are not
+included).
 
 ---
 
@@ -215,7 +215,7 @@ slice: `src/import/index.test.ts` ("PostToolUse maps correctly"; host hook envir
 
 ---
 
-## 5. Files changed (private branch `feat/godlike-p0`)
+## 5. Files changed in this slice
 
 New:
 

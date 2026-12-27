@@ -12,7 +12,7 @@ import { homedir } from 'node:os';
 import { Genome, genomeId, type EvolutionTargetKind } from './genome.js';
 import { type FitnessScore } from './vision.js';
 
-const LINEAGE = join(homedir(), 'AppData', 'Local', 'hermes', 'ghazal', 'evolution', 'lineage.jsonl');
+const LINEAGE = join(homedir(), '.gzal', 'evolution', 'lineage.jsonl');
 
 export interface LineageEntry {
   ts: string;

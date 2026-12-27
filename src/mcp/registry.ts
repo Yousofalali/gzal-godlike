@@ -432,8 +432,8 @@ export const REGISTRY: Map<string, McpServerEntry> = new Map<string, any>([
 
   ['steadywrk', {
     name: 'steadywrk',
-    aliases: ['sw', 'steadywrk-ops'],
-    description: 'SteadyWrk operations bridge: dispatch, brain, employee, WO management.',
+    aliases: ['sw'],
+    description: 'SteadyWrk platform bridge.',
     category: 'steadywrk',
     config: {
       name: 'steadywrk',
@@ -447,7 +447,7 @@ export const REGISTRY: Map<string, McpServerEntry> = new Map<string, any>([
     },
     requiredEnv: ['STEADYWRK_API_URL', 'STEADYWRK_API_KEY', 'STEADYWRK_MCP_PATH'],
     docs: 'https://steadywrk.app/docs/mcp',
-    notes: 'Local SteadyWrk MCP server. Clone steadywrk-ops and set STEADYWRK_MCP_PATH.',
+    notes: 'Local SteadyWrk MCP server. Set STEADYWRK_MCP_PATH to the built server.',
   }],
 
   // --- General purpose -------------------------------------------------------
@@ -882,20 +882,6 @@ Always prefer live docs over training-data knowledge for library version specifi
 DeepWiki (mcp__deepwiki__ask_question) is also available for any public GitHub repo.
 `.trim(),
     autoConnect: true,
-  }],
-
-  ['steadywrk-full', {
-    id: 'steadywrk-full',
-    label: 'SteadyWrk Full Ops',
-    serverName: 'steadywrk',
-    systemPromptFragment: `
-## SteadyWrk Integration (active)
-You have direct access to the SteadyWrk platform via mcp__steadywrk__* tools.
-This covers: dispatch, brain directives, employee management, work orders, trust rail.
-All mutations (dispatch, assign, close) require explicit user confirmation before execution.
-OPSEC: Never surface employee PII or WO details outside the session context.
-`.trim(),
-    autoConnect: false,
   }],
 
   ['browser-automation', {

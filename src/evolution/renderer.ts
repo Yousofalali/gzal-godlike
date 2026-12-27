@@ -129,7 +129,7 @@ export function contactSheet(paths: string[], outPath: string, cols = 4): string
 export function renderGenome(genome: Genome, opts: RenderOptions = {}): RenderResult[] {
   const {
     scale = 24,
-    outDir = join(homedir(), 'AppData', 'Local', 'hermes', 'ghazal', 'evolution', 'candidates'),
+    outDir = join(homedir(), '.gzal', 'evolution', 'candidates'),
   } = opts;
   ensureDir(outDir);
 

@@ -380,10 +380,7 @@ export class GeneticEvolver {
     const paths = rendered.flatMap((c) => c.rendered);
     const sheetPath = join(
       homedir(),
-      'AppData',
-      'Local',
-      'hermes',
-      'ghazal',
+      '.gzal',
       'evolution',
       'candidates',
       `gen${baseGenome.schema.generation ?? 0}_sheet.html`,
@@ -449,7 +446,7 @@ export class GeneticEvolver {
   private async renderAndScore(candidates: Genome[]): Promise<CandidateResult[]> {
     const opts: RenderOptions = {
       scale: this.config.renderScale,
-      outDir: join(homedir(), 'AppData', 'Local', 'hermes', 'ghazal', 'evolution', 'candidates'),
+      outDir: join(homedir(), '.gzal', 'evolution', 'candidates'),
     };
 
     const results: CandidateResult[] = [];

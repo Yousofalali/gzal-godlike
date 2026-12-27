@@ -128,7 +128,7 @@ export const MODEL_CARDS: ModelCard[] = [
     capabilities: ['streaming', 'tool_use', 'vision', 'prompt_caching', 'json_mode', 'extended_thinking'],
     bestFor: ['architecture', 'complex refactoring', 'security', 'deep reasoning', 'multi-file orchestration'],
     routerTier: 'architecture',
-    notes: 'Current main model for SteadyWrk OS CLI. 1M context = 835K usable after system prompt.',
+    notes: 'Current main model for the SteadyWrk CLI. 1M context = 835K usable after system prompt.',
   },
 
   // --- Anthropic balanced ---

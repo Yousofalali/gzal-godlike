@@ -1,5 +1,5 @@
 /**
- * promoter.ts — Genome promotion to ghazal.yaml skin.
+ * promoter.ts — Genome promotion to the .gzal skin file.
  *
  * Handles selection, fitness scoring, and writing the winning genome
  * into the live skin so the next session renders the evolved mark.
@@ -12,7 +12,7 @@ import { homedir } from 'node:os';
 import { Genome, genomeId, type EvolutionTargetKind } from './genome.js';
 import { type FitnessScore } from './vision.js';
 
-const SKIN = join(homedir(), 'AppData', 'Local', 'hermes', 'skins', 'ghazal.yaml');
+const SKIN = join(homedir(), '.gzal', 'skins', 'gzal.yaml');
 
 export interface PromotionResult {
   promoted: boolean;
@@ -78,7 +78,7 @@ export function promoteToSkin(genome: Genome): PromotionResult {
     .join('\n');
   writeFileSync(SKIN, lines + '\n', 'utf-8');
 
-  return { promoted: true, genome, reason: `wrote ${gid} to ghazal.yaml banner_hero` };
+  return { promoted: true, genome, reason: `wrote ${gid} to gzal.yaml banner_hero` };
 }
 
 function ensureSkinDir(): void {

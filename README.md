@@ -280,7 +280,6 @@ except a temporary real-git repo.
 
 ## SteadyWrk estate
 
-- **SteadyWrk Network Registry:** <https://yousofalali.github.io/network-registry/> — every live surface, release and repository in one verified index.
 - **Estate overview:** <https://yousofalali.github.io/steadywrk-fusion/>
 - **Storefront:** <https://steadywrk.app>
 - **Release:** [GZAL GODLIKE P0 · godlike-p0](https://github.com/Yousofalali/gzal-godlike/releases/tag/godlike-p0) — the P0 dist zip.

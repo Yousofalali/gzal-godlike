@@ -278,9 +278,9 @@ except a temporary real-git repo.
 
 ---
 
-## SteadyWrk estate
+## More from SteadyWrk
 
-- **Estate overview:** <https://yousofalali.github.io/steadywrk-fusion/>
+- **SteadyWrk overview:** <https://yousofalali.github.io/steadywrk-fusion/>
 - **Storefront:** <https://steadywrk.app>
 - **Release:** [GZAL GODLIKE P0 · godlike-p0](https://github.com/Yousofalali/gzal-godlike/releases/tag/godlike-p0) — the P0 dist zip.
 - **More public work:** [QAT](https://github.com/Yousofalali/qat) · [Yansooni demo](https://yousofalali.github.io/yansooni-demo/) · [Jordan at Night](https://yousofalali.github.io/jordan-at-night/) · [Jordan AI Noise](https://yousofalali.github.io/jordan-ai-noise/)

@@ -1,0 +1,421 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "gzal API",
+    "description": "Sovereign AI orchestrator — REST interface for gzal run/loop/stream/status. All write endpoints require Bearer token auth when GZAL_SERVER_TOKEN is set.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "gzal",
+      "url": "https://github.com/usephedm/gzal"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:7341",
+      "description": "gzal local server (default port)"
+    }
+  ],
+  "security": [{ "BearerAuth": [] }],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Set GZAL_SERVER_TOKEN env var or pass token to startServer(). /health and /openapi.json are always public."
+      }
+    },
+    "schemas": {
+      "TokenUsage": {
+        "type": "object",
+        "properties": {
+          "inputTokens": { "type": "integer", "description": "Prompt tokens consumed" },
+          "outputTokens": { "type": "integer", "description": "Completion tokens generated" },
+          "cacheReadTokens": { "type": "integer" },
+          "cacheWriteTokens": { "type": "integer" }
+        },
+        "required": ["inputTokens", "outputTokens"]
+      },
+      "LoopOutput": {
+        "type": "object",
+        "description": "Result of an orchestrator run",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["complete", "running", "error", "max_iterations"],
+            "description": "Terminal status of the loop"
+          },
+          "summary": {
+            "type": "string",
+            "description": "Last assistant text (up to 500 chars)"
+          },
+          "filesModified": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Paths of files written or edited during the run"
+          },
+          "completionToken": {
+            "type": "string",
+            "description": "Present if the loop ended via completion token"
+          },
+          "iterations": { "type": "integer", "description": "Number of model calls executed" },
+          "model": { "type": "string", "description": "Model string used" },
+          "usage": { "$ref": "#/components/schemas/TokenUsage" }
+        },
+        "required": ["status", "summary", "iterations", "model"]
+      },
+      "JobStatus": {
+        "type": "object",
+        "description": "State of a background job",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "status": {
+            "type": "string",
+            "enum": ["pending", "running", "complete", "error", "cancelled"]
+          },
+          "task": { "type": "string" },
+          "createdAt": { "type": "integer", "description": "Unix ms timestamp" },
+          "startedAt": { "type": "integer" },
+          "finishedAt": { "type": "integer" },
+          "output": { "$ref": "#/components/schemas/LoopOutput" },
+          "error": { "type": "string" }
+        },
+        "required": ["id", "status", "task", "createdAt"]
+      },
+      "StreamChunk": {
+        "type": "object",
+        "description": "A single SSE event payload from POST /stream",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "text_delta",
+              "tool_call_delta",
+              "tool_call_complete",
+              "message_start",
+              "message_stop",
+              "error"
+            ]
+          },
+          "text": { "type": "string", "description": "Incremental text for text_delta chunks" },
+          "error": { "type": "string", "description": "Error message for error chunks" },
+          "model": { "type": "string", "description": "Model string (populated in message_start)" },
+          "usage": { "$ref": "#/components/schemas/TokenUsage" }
+        },
+        "required": ["type"]
+      },
+      "RunRequest": {
+        "type": "object",
+        "required": ["task"],
+        "properties": {
+          "task": {
+            "type": "string",
+            "description": "Natural-language task for the orchestrator",
+            "example": "Refactor src/auth.ts to use the new token interface"
+          },
+          "model": {
+            "type": "string",
+            "description": "Model override",
+            "example": "claude-sonnet-4-6"
+          },
+          "tier": {
+            "type": "string",
+            "enum": ["architecture", "implement", "guard", "research", "auto"],
+            "default": "implement",
+            "description": "Provider routing tier"
+          },
+          "maxIterations": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "maxBudgetUsd": {
+            "type": "number",
+            "minimum": 0,
+            "default": 5.0,
+            "description": "USD budget cap for this run"
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false,
+            "description": "If true, no files are written"
+          },
+          "verbose": {
+            "type": "boolean",
+            "default": false
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Absolute path override for task working directory"
+          },
+          "background": {
+            "type": "boolean",
+            "default": false,
+            "description": "If true, return jobId immediately and run async. Poll GET /status/{jobId}."
+          }
+        }
+      },
+      "LoopRequest": {
+        "type": "object",
+        "properties": {
+          "promptFile": {
+            "type": "string",
+            "description": "Absolute or relative path to PROMPT.md. Default: {server_cwd}/PROMPT.md"
+          },
+          "model": { "type": "string" },
+          "tier": {
+            "type": "string",
+            "enum": ["architecture", "implement", "guard", "research", "auto"]
+          },
+          "maxIterations": { "type": "integer", "minimum": 1, "maximum": 100 },
+          "maxBudgetUsd": { "type": "number", "minimum": 0 },
+          "background": { "type": "boolean", "default": false }
+        }
+      },
+      "StreamRequest": {
+        "type": "object",
+        "required": ["prompt"],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "description": "User message to stream a single model response for"
+          },
+          "model": { "type": "string" },
+          "tier": {
+            "type": "string",
+            "enum": ["architecture", "implement", "guard", "research", "auto"]
+          }
+        }
+      },
+      "BackgroundAccepted": {
+        "type": "object",
+        "properties": {
+          "jobId": { "type": "string", "format": "uuid" },
+          "status": { "type": "string", "enum": ["pending"] }
+        },
+        "required": ["jobId", "status"]
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": { "type": "string" }
+        },
+        "required": ["error"]
+      }
+    }
+  },
+  "paths": {
+    "/run": {
+      "post": {
+        "operationId": "runTask",
+        "summary": "Run a task through the orchestrator",
+        "description": "Executes a task via the gzal loop (plan → act via tools → observe → loop until done/budget/max_iterations). Set background=true for non-blocking execution; poll /status/{jobId} for result.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RunRequest" },
+              "examples": {
+                "simple": {
+                  "summary": "Simple refactor task",
+                  "value": { "task": "Refactor src/auth.ts to use the new token interface", "tier": "implement" }
+                },
+                "background": {
+                  "summary": "Background job",
+                  "value": { "task": "Add tests for all API routes", "background": true, "maxIterations": 30 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Task completed (status: complete)",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LoopOutput" } } }
+          },
+          "202": {
+            "description": "Background job accepted",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BackgroundAccepted" } } }
+          },
+          "400": {
+            "description": "Missing required field",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+          },
+          "401": { "description": "Unauthorized — Bearer token required" },
+          "500": {
+            "description": "Task ended with error status",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LoopOutput" } } }
+          }
+        }
+      }
+    },
+    "/loop": {
+      "post": {
+        "operationId": "runLoop",
+        "summary": "Run the orchestrator loop from a PROMPT.md file",
+        "description": "Reads task from promptFile (default: {server_cwd}/PROMPT.md) and runs through the orchestrator loop. Equivalent to `gzal loop` on the CLI.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LoopRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Loop completed",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LoopOutput" } } }
+          },
+          "202": {
+            "description": "Background job accepted",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BackgroundAccepted" } } }
+          },
+          "401": { "description": "Unauthorized" },
+          "404": {
+            "description": "PROMPT.md not found at the specified path",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+          },
+          "500": {
+            "description": "Task errored",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LoopOutput" } } }
+          }
+        }
+      }
+    },
+    "/stream": {
+      "post": {
+        "operationId": "streamPrompt",
+        "summary": "Stream a single model call via SSE",
+        "description": "Returns text/event-stream. Each line is `event: chunk|done|error` followed by `data: <JSON StreamChunk>`. Use for embedding gzal as a streaming chat backend without the full orchestrator loop.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/StreamRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "SSE event stream. Events: chunk (StreamChunk), done ({ok:true}), error ({error:string})",
+            "content": {
+              "text/event-stream": {
+                "schema": { "type": "string" },
+                "example": "event: chunk\ndata: {\"type\":\"text_delta\",\"text\":\"Hello\"}\n\nevent: done\ndata: {\"ok\":true}\n\n"
+              }
+            }
+          },
+          "400": {
+            "description": "Missing prompt field",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+          },
+          "401": { "description": "Unauthorized" }
+        }
+      }
+    },
+    "/status/{jobId}": {
+      "get": {
+        "operationId": "getJobStatus",
+        "summary": "Poll a background job",
+        "description": "Returns current state of a job created with background=true. Poll until status is complete, error, or cancelled.",
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" },
+            "description": "Job ID returned by POST /run or POST /loop with background=true"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Job status",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JobStatus" } } }
+          },
+          "401": { "description": "Unauthorized" },
+          "404": {
+            "description": "Job not found",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "cancelJob",
+        "summary": "Cancel a running background job",
+        "description": "Sends an AbortSignal to the running orchestrator loop. Terminal state becomes 'cancelled'. No-op on already-finished jobs (returns 409).",
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Job cancelled",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JobStatus" } } }
+          },
+          "401": { "description": "Unauthorized" },
+          "404": {
+            "description": "Job not found",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+          },
+          "409": {
+            "description": "Job already in terminal state",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "healthCheck",
+        "summary": "Server health check",
+        "description": "Always public — no auth required. Returns server version, uptime, and job queue stats.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Server healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "version": { "type": "string" },
+                    "uptime": { "type": "integer", "description": "Uptime in seconds" },
+                    "jobs": {
+                      "type": "object",
+                      "properties": {
+                        "total": { "type": "integer" },
+                        "running": { "type": "integer" }
+                      },
+                      "required": ["total", "running"]
+                    }
+                  },
+                  "required": ["ok", "version", "uptime", "jobs"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "operationId": "getOpenApiSpec",
+        "summary": "OpenAPI 3.1 specification",
+        "description": "Returns this spec. Always public — no auth required.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OpenAPI 3.1 JSON",
+            "content": { "application/json": { "schema": { "type": "object" } } }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "scaffold-tiny-cli",
+  "description": "Scaffold a tiny CLI tool with passing tests",
+  "task": "Create a Node.js CLI tool called 'greet' in a new directory called 'greet-cli/'. It must have:\n1. A main file src/index.ts that exports a greet(name: string): string function returning 'Hello, <name>!'\n2. A CLI entry bin/greet.ts that accepts a --name flag and prints the greeting\n3. A test file src/index.test.ts using Node built-in test runner (import { test } from 'node:test') with at least 2 assertions\n4. A package.json with 'type': 'module' and a 'test' script running 'node --test'\nWhen done, output: COMPLETE",
+  "acceptance_criteria": [
+    "greet-cli/src/index.ts exports greet(name: string): string",
+    "greet('World') returns 'Hello, World!'",
+    "greet-cli/src/index.test.ts exists with at least 2 test assertions",
+    "greet-cli/package.json has type:module and test script",
+    "Running the test script passes (exit code 0)"
+  ],
+  "complexity": "S",
+  "expected_steps": 5,
+  "expected_files": [
+    "greet-cli/src/index.ts",
+    "greet-cli/bin/greet.ts",
+    "greet-cli/src/index.test.ts",
+    "greet-cli/package.json"
+  ],
+  "budget_tier": "S",
+  "max_tokens": 50000,
+  "completion_token": "COMPLETE"
+}

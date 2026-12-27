@@ -1,0 +1,51 @@
+{
+  "name": "gzal",
+  "version": "1.1.0-preview.1",
+  "description": "GZL by Steadywrk Labs \u2014 sovereign autonomous coding agent (TUI/CLI)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Yousofalali/gzal-godlike.git"
+  },
+  "homepage": "https://github.com/Yousofalali/gzal-godlike#readme",
+  "type": "module",
+  "bin": {
+    "gzl": "./dist/cli.js",
+    "gzal": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsup src/cli.ts --format esm --clean --splitting --define.PKG_VERSION=$npm_package_version && node scripts/copy-assets.mjs",
+    "dev": "tsup src/cli.ts --format esm --watch --splitting",
+    "start": "node dist/cli.js",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test src/**/*.test.ts",
+    "test:bars": "tsx --test src/tui/bars.test.ts",
+    "test:p0": "tsx --test src/worktree.test.ts src/structured.test.ts src/orchestrator-structured.test.ts src/config.test.ts",
+    "test:hooks": "node --test hooks/*.test.mjs",
+    "test:e2e": "npm run build && node scripts/e2e-godlike.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.52.0",
+    "@zilliz/milvus2-sdk-node": "^3.0.3",
+    "chalk": "^5.4.1",
+    "execa": "^9.5.2",
+    "ink": "^5.1.0",
+    "ink-spinner": "^5.0.0",
+    "ink-text-input": "^6.0.0",
+    "openai": "^4.104.0",
+    "react": "^18.3.1",
+    "zod": "^3.25.67"
+  },
+  "optionalDependencies": {
+    "z3-solver": "^4.13.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.32",
+    "@types/react": "^18.3.31",
+    "tsup": "^8.5.0",
+    "tsx": "^4.22.4",
+    "typescript": "^5.8.3"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

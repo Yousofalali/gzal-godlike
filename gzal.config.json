@@ -1,0 +1,85 @@
+{
+  "model": "claude-sonnet-4-6",
+  "provider": {
+    "provider": "anthropic",
+    "model": "claude-sonnet-4-6"
+  },
+  "maxIterations": 20,
+  "maxBudgetUsd": 5,
+  "completionToken": "COMPLETE",
+  "promptFile": "PROMPT.md",
+  "planFile": "plan.md",
+  "activityFile": "activity.md",
+  "allowedTools": [
+    "Read",
+    "Write",
+    "Edit",
+    "Bash(npm run *)",
+    "Bash(git diff *)",
+    "Bash(git status)",
+    "Glob",
+    "Grep"
+  ],
+  "structuredOutput": false,
+  "modelFallback": true,
+  "taskTier": "implement",
+  "verbose": false,
+  "dryRun": false,
+  "router": {
+    "tiers": {
+      "architecture": [
+        {
+          "provider": "anthropic",
+          "model": "claude-opus-4-8",
+          "maxTokens": 8192
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-sonnet-4-6",
+          "maxTokens": 8192
+        }
+      ],
+      "implement": [
+        {
+          "provider": "anthropic",
+          "model": "claude-sonnet-4-6",
+          "maxTokens": 8192
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-haiku-4-5",
+          "maxTokens": 4096
+        }
+      ],
+      "guard": [
+        {
+          "provider": "anthropic",
+          "model": "claude-haiku-4-5",
+          "maxTokens": 2048
+        }
+      ],
+      "research": [
+        {
+          "provider": "anthropic",
+          "model": "claude-sonnet-4-6",
+          "maxTokens": 8192
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-haiku-4-5",
+          "maxTokens": 4096
+        }
+      ],
+      "auto": [
+        {
+          "provider": "anthropic",
+          "model": "claude-sonnet-4-6",
+          "maxTokens": 8192
+        }
+      ]
+    },
+    "defaultTier": "implement",
+    "autoFallback": true,
+    "maxFallbacks": 3
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Yousofalali/gzal-godlike/schemas/loop-output.schema.json",
+  "title": "GZAL LoopOutput (structured model contract)",
+  "description": "Typed terminal contract for one gzal loop turn. The model emits this object as its final answer; gzal validates it, enriches it with iterations/model/usage, and derives completion from status + completionToken instead of string matching.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "summary"],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": ["complete", "running", "error"],
+      "description": "complete = verified finished work; running = more work or tools remain; error = blocked or failed."
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000,
+      "description": "Short, concrete description of what was done or what blocks completion."
+    },
+    "filesModified": {
+      "type": "array",
+      "maxItems": 500,
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Paths the model reports as modified. Complements gzal's own tool-call file tracking."
+    },
+    "completionToken": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Required when status is complete; must equal the configured completionToken."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "status": { "const": "complete" } },
+        "required": ["status"]
+      },
+      "then": {
+        "required": ["completionToken"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.map
+.env
+.env.*
+*.db
+*.db.bak.*
+memory.json
+activity.md
+plan.md
+PROMPT.md
+.gzal/
+.gzal-wt/

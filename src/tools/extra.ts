@@ -143,7 +143,7 @@ export const webFetchTool: Tool = {
         signal: controller.signal,
         headers: {
           'User-Agent':
-            'Mozilla/5.0 (compatible; gzal/1.0; +https://github.com/usephedm/gzal)',
+            'Mozilla/5.0 (compatible; gzal/1.0; +https://github.com/Yousofalali/gzal-godlike)',
           Accept: 'text/html,application/xhtml+xml,application/json,text/plain,*/*',
           ...extraHeaders,
         },
